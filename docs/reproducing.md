@@ -91,8 +91,9 @@ no longer matches.
 
 The [TUM dataset](https://github.com/TUMFTM/electric-vehicle-uds-dataset/tree/6bac2936e280b2d7f45607e5cb624a18b41b3faa)
 publishes ID1 telemetry under CC BY-NC 4.0. Put the Git LFS object for `data/uds_data/ID1.parquet`
-in `data/raw/field-pilot/tum-id1/`. The script checks its SHA-256 and reads it with PyArrow 21.0.0,
-which the `pilot` extra pins (`pip install --editable ".[pilot]"`).
+in `data/raw/field-pilot/tum-id1/`. The script checks its SHA-256 and reads it with PyArrow 26.0.1,
+which the `pilot` extra pins (`pip install --editable ".[pilot]"`). With PyArrow 21.0.0
+and 26.0.1 the script writes the same bytes as the committed `tum_id1_v1.json`.
 
 ```powershell
 python scripts/run_field_pilot.py data/raw/field-pilot/tum-id1/ID1.parquet --output data/processed/field-pilot/id1-results.json

@@ -4,6 +4,9 @@ The project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- The `pilot` extra pins PyArrow 26.0.1 instead of 21.0.0, which is affected by
+  [GHSA-rgxp-2hwp-jwgg](https://github.com/advisories/GHSA-rgxp-2hwp-jwgg). The TUM ID1 pilot
+  writes the same bytes as the committed `tum_id1_v1.json` with both versions.
 - CI checks out the repository without keeping the job token in the local Git config.
 
 ## 0.5.0 - 2026-11-29
