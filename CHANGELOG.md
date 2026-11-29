@@ -2,6 +2,10 @@
 
 The project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- CI checks out the repository without keeping the job token in the local Git config.
+
 ## 0.5.0 - 2026-11-29
 
 - Greedy fixed-80 takes each candidate station's remaining driving time from one reverse
