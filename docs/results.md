@@ -12,7 +12,8 @@ contributors, ODbL.
 
 The [manifest](../data/benchmarks/real-routes/v1/manifest.json) defines experiments E1–E6. The
 [summary](benchmarks/real-routes/summary_v1.json), [scenario outcomes](benchmarks/real-routes/trips_v1.jsonl)
-and timings ([2026-11-24](benchmarks/real-routes/runtime_2026-11-24.json), earlier
+and timings ([2026-11-29](benchmarks/real-routes/runtime_2026-11-29.json), earlier
+[2026-11-24](benchmarks/real-routes/runtime_2026-11-24.json) and
 [2026-11-05](benchmarks/real-routes/runtime_2026-11-05.json)) are the sources.
 
 | Strategy | Plans | Infeasible | Provider failures |
@@ -35,7 +36,7 @@ from the declared start SOC.
 | E3 · Candidate cap | Against cap 200, caps 12, 24, 50 and 98 had median gaps of 2.7, 0.9, 0 and 0 min and maxima of 92.0, 18.9, 5.8 and 1.3 min. Greedy missed four plans at cap 12. |
 | E4 · Corridor width | At cap 50, widths 10 and 25 km had a median gap of 0 against 50 km, ranging from −5.1 to 2.7 min, because width changes which stations survive the cap. |
 | E5 · Vehicle inputs | On eight routes exact search stayed feasible at every tested value. Median total times at 50, 150 and 250 kW vehicle limits were 617.9, 551.0 and 542.5 min. |
-| E6 · Runtime | Measured on 2026-11-24 after the search bookkeeping change, which returns the same plans. Wall time of one pass over 72 scenarios, median/p95: 5.98/6.41 s for exact fastest (about 0.08 s per scenario), 6.41/6.76 s for shortest distance, 6.92/7.72 s for fewest sessions, 5.57/5.64 s for greedy, 0.22/0.24 s for road-only. The 2026-11-05 run measured 21.3/27.5 s for exact fastest, 3.9/4.8 s for greedy and 0.32/0.56 s for road-only; greedy's revisit rule changed between the runs. OSRM was timed only on 2026-11-05: medians over 24 requests per pass of 0.65 s Route, 1.15 s Table. |
+| E6 · Runtime | Measured on 2026-11-29 with Python 3.11.18, after greedy started taking remaining driving times from one reverse search per trip instead of a forward search per candidate station; every plan and evidence file is unchanged. Wall time of one pass over 72 scenarios, median/p95: 3.34/3.41 s for exact fastest (about 0.05 s per scenario), 3.68/3.73 s for shortest distance, 3.47/4.10 s for fewest sessions, 0.55/0.65 s for greedy, 0.12/0.12 s for road-only. The 2026-11-24 run (Python 3.11.9) measured 5.98/6.41 s for exact fastest and 5.57/5.64 s for greedy; the machine state and interpreter differ between runs, so compare algorithms within one run. The 2026-11-05 run measured 21.3/27.5 s for exact fastest, 3.9/4.8 s for greedy and 0.32/0.56 s for road-only; greedy's revisit rule changed between the runs. OSRM was timed only on 2026-11-05: medians over 24 requests per pass of 0.65 s Route, 1.15 s Table. |
 
 Driving is a median 87.5% of the greedy trip and is fixed by the road legs, so the percentage saving
 understates the effect on the part a charging planner controls. Median charging time, including

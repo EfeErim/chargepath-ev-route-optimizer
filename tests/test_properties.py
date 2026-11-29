@@ -31,6 +31,7 @@ from chargepath import (
     VehicleProfile,
     verify_route_plan,
 )
+from chargepath.alternatives import _minutes_to_destination
 from chargepath.providers import StaticRoadNetwork
 
 # CI runs a fixed, derandomized sample so the gate stays deterministic. Set
@@ -435,3 +436,20 @@ def test_relabeling_nodes_preserves_the_optimum(case: Case) -> None:
 @given(cases())
 def test_identical_inputs_give_identical_plans(case: Case) -> None:
     assert _solve(case) == _solve(case)
+
+
+@PROPERTY_SETTINGS
+@given(cases())
+def test_greedy_remaining_minutes_match_a_forward_search(case: Case) -> None:
+    network = case.network()
+    table = _minutes_to_destination(network, case.origin, case.destination)
+    for node in case.nodes:
+        if node != case.origin and not ShortestDrivingTimeBaseline.shortest_path(
+            case.origin, node, network
+        ):
+            continue
+        path = ShortestDrivingTimeBaseline.shortest_path(node, case.destination, network)
+        if path is None:
+            assert node not in table
+        else:
+            assert table[node] == sum(leg.duration_minutes for leg in path)

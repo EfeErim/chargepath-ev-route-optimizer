@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import heapq
 import math
+from collections import defaultdict
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -148,6 +150,8 @@ class GreedyFixedTargetOptimizer:
         stops: list[ChargingStop] = []
         used_stations: set[str] = set()
         seen_states: set[tuple[str, int, tuple[str, ...]]] = set()
+        # Built on the first detour; plans that never leave the shortest path skip it.
+        remaining_minutes: dict[str, float] | None = None
         current_node = origin_id
 
         while current_node != destination_id:
@@ -205,14 +209,13 @@ class GreedyFixedTargetOptimizer:
                 arrival_bucket = after_leg(energy_bucket, leg)
                 if arrival_bucket is None or arrival_bucket >= target_bucket:
                     continue
-                remaining_path = ShortestDrivingTimeBaseline.shortest_path(
-                    station.id,
-                    destination_id,
-                    road_network,
-                )
-                if remaining_path is None:
+                if remaining_minutes is None:
+                    remaining_minutes = _minutes_to_destination(
+                        road_network, origin_id, destination_id
+                    )
+                remaining_duration = remaining_minutes.get(station.id)
+                if remaining_duration is None:
                     continue
-                remaining_duration = sum(item.duration_minutes for item in remaining_path)
                 candidates.append(
                     (
                         remaining_duration,
@@ -264,6 +267,51 @@ class GreedyFixedTargetOptimizer:
             energy_added_kwh=(target_bucket - energy_bucket) * bucket_kwh,
             charging_minutes=minutes,
         )
+
+
+def _minutes_to_destination(
+    road_network: RoadNetwork, origin_id: str, destination_id: str
+) -> dict[str, float]:
+    """Shortest driving minutes to the destination from every node reachable from the origin.
+
+    One reverse Dijkstra replaces a forward search per candidate station. Each total is summed
+    along its path in driving order, the order the forward search added the legs in.
+    """
+    incoming: dict[str, list[RoadLeg]] = defaultdict(list)
+    reached = {origin_id}
+    frontier = [origin_id]
+    while frontier:
+        for leg in road_network.neighbors(frontier.pop()):
+            incoming[leg.destination_id].append(leg)
+            if leg.destination_id not in reached:
+                reached.add(leg.destination_id)
+                frontier.append(leg.destination_id)
+
+    best = {destination_id: 0.0}
+    next_leg: dict[str, RoadLeg] = {}
+    queue = [(0.0, destination_id)]
+    settled: set[str] = set()
+    while queue:
+        minutes, node_id = heapq.heappop(queue)
+        if node_id in settled:
+            continue
+        settled.add(node_id)
+        for leg in incoming.get(node_id, ()):
+            candidate = leg.duration_minutes + minutes
+            if candidate < best.get(leg.origin_id, math.inf):
+                best[leg.origin_id] = candidate
+                next_leg[leg.origin_id] = leg
+                heapq.heappush(queue, (candidate, leg.origin_id))
+
+    totals: dict[str, float] = {}
+    for node_id in settled:
+        path: list[RoadLeg] = []
+        cursor = node_id
+        while cursor != destination_id:
+            path.append(next_leg[cursor])
+            cursor = next_leg[cursor].destination_id
+        totals[node_id] = sum(leg.duration_minutes for leg in path)
+    return totals
 
 
 class CompetitiveRoutePlanner:

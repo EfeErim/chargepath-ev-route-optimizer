@@ -2,6 +2,14 @@
 
 The project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Greedy fixed-80 takes each candidate station's remaining driving time from one reverse
+  shortest-path search per trip instead of a forward search per candidate. Each total is still
+  summed along its path in driving order, and every real-route evidence file regenerates byte for
+  byte. `runtime_2026-11-29.json` records one E1 pass of greedy at a median 0.55 s against 3.34 s
+  for exact fastest; on 2026-11-24 they were 5.57 s and 5.98 s.
+
 ## 0.4.0 - 2026-11-27
 
 - The README quotes the measured exact-search time per 72-scenario pass instead of "under a

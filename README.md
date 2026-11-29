@@ -130,8 +130,8 @@ more minutes for one fewer stop"; it returns the separate options instead.
 
 **OSRM owns the roads; the planner sees a small candidate graph.** Searching the full road network
 with battery state would need a custom routing engine. A matrix between origin, destination and
-up to 50 chargers keeps a pass of exact search over all 72 real-route scenarios at a median 5.98 s,
-about 0.08 s per scenario ([E6](docs/results.md)); per-scenario maxima were not recorded. The candidate cap can
+up to 50 chargers keeps a pass of exact search over all 72 real-route scenarios at a median 3.34 s,
+about 0.05 s per scenario ([E6](docs/results.md)); per-scenario maxima were not recorded. The candidate cap can
 hide a better charger: lowering it from 50 to 12 cost a median 3.5 minutes, up to 91 minutes, and
 made 4 of 72 scenarios infeasible.
 
