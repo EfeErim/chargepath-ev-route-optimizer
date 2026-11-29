@@ -93,26 +93,10 @@ class GreedyFixedTargetOptimizer:
         vehicle: VehicleProfile,
         stations: dict[str, Station],
         road_network: RoadNetwork,
+        leg_cache: LegBucketCache | None = None,
     ) -> RoutePlan:
-        return self.optimize_with_cache(
-            origin_id=origin_id,
-            destination_id=destination_id,
-            vehicle=vehicle,
-            stations=stations,
-            road_network=road_network,
-            required_buckets_cache={},
-        )
-
-    def optimize_with_cache(
-        self,
-        *,
-        origin_id: str,
-        destination_id: str,
-        vehicle: VehicleProfile,
-        stations: dict[str, Station],
-        road_network: RoadNetwork,
-        required_buckets_cache: LegBucketCache,
-    ) -> RoutePlan:
+        """Plan one trip. Pass the same ``leg_cache`` to several planners on one graph to share
+        the per-leg bucket counts."""
         validation.trip_endpoints(origin_id, destination_id)
 
         grid = SocGrid.for_vehicle(vehicle, self.soc_step_pct)
@@ -127,7 +111,7 @@ class GreedyFixedTargetOptimizer:
 
         target_bucket = math.ceil(GREEDY_TARGET_SOC_PCT / self.soc_step_pct)
         leg_lookup = leg_bucket_lookup(
-            required_buckets_cache,
+            {} if leg_cache is None else leg_cache,
             vehicle=vehicle,
             model=self.consumption_model,
             bucket_kwh=grid.bucket_kwh,
@@ -338,7 +322,7 @@ class CompetitiveRoutePlanner:
     ) -> RouteOptionSet:
         candidates: list[tuple[RouteStrategy, RoutePlan]] = []
         unavailable: list[RouteStrategy] = []
-        required_buckets_cache: LegBucketCache = {}
+        leg_cache: LegBucketCache = {}
         exact_strategies = (
             (RouteStrategy.FASTEST, RoutePreference.FASTEST),
             (RouteStrategy.SHORTEST_DISTANCE, RoutePreference.SHORTEST_DISTANCE),
@@ -351,13 +335,13 @@ class CompetitiveRoutePlanner:
                 consumption_model=self.consumption_model,
             )
             try:
-                plan = optimizer.optimize_with_cache(
+                plan = optimizer.optimize(
                     origin_id=origin_id,
                     destination_id=destination_id,
                     vehicle=vehicle,
                     stations=stations,
                     road_network=road_network,
-                    required_buckets_cache=required_buckets_cache,
+                    leg_cache=leg_cache,
                 )
             except NoFeasibleRouteError:
                 unavailable.append(strategy)
@@ -368,13 +352,13 @@ class CompetitiveRoutePlanner:
             soc_step_pct=self.soc_step_pct, consumption_model=self.consumption_model
         )
         try:
-            greedy_plan = greedy.optimize_with_cache(
+            greedy_plan = greedy.optimize(
                 origin_id=origin_id,
                 destination_id=destination_id,
                 vehicle=vehicle,
                 stations=stations,
                 road_network=road_network,
-                required_buckets_cache=required_buckets_cache,
+                leg_cache=leg_cache,
             )
         except NoFeasibleRouteError:
             unavailable.append(RouteStrategy.GREEDY_FIXED_80)

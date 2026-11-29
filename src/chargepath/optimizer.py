@@ -86,26 +86,10 @@ class EVRouteOptimizer:
         vehicle: VehicleProfile,
         stations: dict[str, Station],
         road_network: RoadNetwork,
+        leg_cache: LegBucketCache | None = None,
     ) -> RoutePlan:
-        return self.optimize_with_cache(
-            origin_id=origin_id,
-            destination_id=destination_id,
-            vehicle=vehicle,
-            stations=stations,
-            road_network=road_network,
-            required_buckets_cache={},
-        )
-
-    def optimize_with_cache(
-        self,
-        *,
-        origin_id: str,
-        destination_id: str,
-        vehicle: VehicleProfile,
-        stations: dict[str, Station],
-        road_network: RoadNetwork,
-        required_buckets_cache: LegBucketCache,
-    ) -> RoutePlan:
+        """Plan one trip. Pass the same ``leg_cache`` to several planners on one graph to share
+        the per-leg bucket counts."""
         validation.trip_endpoints(origin_id, destination_id)
         grid = SocGrid.for_vehicle(vehicle, self.soc_step_pct)
         if origin_id == destination_id:
@@ -117,7 +101,7 @@ class EVRouteOptimizer:
             )
 
         leg_lookup = leg_bucket_lookup(
-            required_buckets_cache,
+            {} if leg_cache is None else leg_cache,
             vehicle=vehicle,
             model=self.consumption_model,
             bucket_kwh=grid.bucket_kwh,

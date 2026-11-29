@@ -9,6 +9,9 @@ The project uses [Semantic Versioning](https://semver.org/).
   summed along its path in driving order, and every real-route evidence file regenerates byte for
   byte. `runtime_2026-11-29.json` records one E1 pass of greedy at a median 0.55 s against 3.34 s
   for exact fastest; on 2026-11-24 they were 5.57 s and 5.98 s.
+- `EVRouteOptimizer.optimize_with_cache` and `GreedyFixedTargetOptimizer.optimize_with_cache` are
+  gone; `optimize` takes an optional `leg_cache` instead, which `CompetitiveRoutePlanner` shares
+  across its strategies.
 
 ## 0.4.0 - 2026-11-27
 
