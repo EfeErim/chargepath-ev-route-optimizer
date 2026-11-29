@@ -2,7 +2,7 @@
 
 The project uses [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.5.0 - 2026-11-29
 
 - Greedy fixed-80 takes each candidate station's remaining driving time from one reverse
   shortest-path search per trip instead of a forward search per candidate. Each total is still
@@ -12,6 +12,8 @@ The project uses [Semantic Versioning](https://semver.org/).
 - `EVRouteOptimizer.optimize_with_cache` and `GreedyFixedTargetOptimizer.optimize_with_cache` are
   gone; `optimize` takes an optional `leg_cache` instead, which `CompetitiveRoutePlanner` shares
   across its strategies.
+- Replay verification has tests for a stop that adds no charge and a stop the route never
+  reaches. The research notes quote the current per-trip time of exact search.
 
 ## 0.4.0 - 2026-11-27
 
